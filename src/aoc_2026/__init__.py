@@ -1,4 +1,1 @@
-def main() -> None:
-    print("Hello from aoc-2026!")
-
-main()
+# __init__.py

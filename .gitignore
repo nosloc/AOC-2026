@@ -24,3 +24,5 @@ dist/
 inputs/
 tests/
 
+# Agents
+.agents/

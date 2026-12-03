@@ -1,22 +1,32 @@
+from collections.abc import Sequence
 from math import prod
 
-
-def solve(part, input):
-    descending = False
-    if part == 1:
-        descending = True
-    return return_top3(descending, input)
+from aoc_2026.interface import Part
 
 
-def return_top3(descending, input):
-    numbers = [int(line.strip()) for line in input]
-    counts = {}
+def solve(part: Part, input_lines: Sequence[str]) -> int:
+    numbers = parse_ids(input_lines)
+    sorted_pairs = sort_by_frequency(descending=part == 1, numbers=numbers)
+    return prod(top_three_values(sorted_pairs))
+
+
+def parse_ids(input_lines: Sequence[str]) -> list[int]:
+    return [int(line.strip()) for line in input_lines]
+
+
+def sort_by_frequency(
+    *, descending: bool, numbers: Sequence[int]
+) -> list[tuple[int, int]]:
+    counts: dict[int, int] = {}
     for n in numbers:
         counts[n] = counts.get(n, 0) + 1
 
     pairs = [(count, number) for number, count in counts.items()]
 
-    sorted_pairs = sorted(pairs, reverse=descending)
+    return sorted(pairs, reverse=descending)
+
+
+def top_three_values(sorted_pairs: Sequence[tuple[int, int]]) -> list[int]:
     if len(sorted_pairs) < 3:
         print("Not enough different numbers")
-    return prod([value for (_, value) in sorted_pairs][:3])
+    return [value for _, value in sorted_pairs][:3]

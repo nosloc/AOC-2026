@@ -3,15 +3,16 @@ import importlib
 import json
 import sys
 import time
+from collections.abc import Sequence
 from pathlib import Path
 
-from aoc_2026.interface import DaySolver
+from aoc_2026.interface import DaySolver, Part
 
 FIRST_DAY = 1
 LAST_DAY = 12
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(
         prog="AOC-2026",
         description="%(prog)s This program is the entry for running advent of code solutions",
@@ -25,6 +26,7 @@ def main():
         "-p",
         "--part",
         help="The targeted part",
+        required=True,
         type=int,
         choices=[1, 2],
     )
@@ -37,20 +39,20 @@ def main():
         const=0,
     )
 
-    args = parse(parser, sys.argv[1:])
+    args = parse_args(parser, sys.argv[1:])
     day = args.day
     solve = get_day_solve(day)
-    if args.test == None:
+    if args.test is None:
         input_file_path = f"inputs/day{day:02d}.txt"
-        input = parse_input(input_file_path)
-        result, elapsed = timed(solve, args.part, input)
-        print(f"Day {day:02d} answer is: {result}")
-        print(f"Time needed to compute the answer {format_time(elapsed)}")
+        input_lines = parse_input(input_file_path)
+        result, elapsed_s = timed(solve, args.part, input_lines)
+        print(f"Day {day:02d} part {args.part} answer is: {result}")
+        print(f"Time needed to compute the answer {format_elapsed_time(elapsed_s)}")
     else:
         run_test(args.part, args.test, solve)
 
 
-def check_day_number(value):
+def check_day_number(value: str) -> int:
     try:
         day = int(value)
     except ValueError:
@@ -63,14 +65,14 @@ def check_day_number(value):
     return day
 
 
-def parse(parser, argv):
+def parse_args(parser: argparse.ArgumentParser, argv: list[str]) -> argparse.Namespace:
     args = parser.parse_args(argv)
     if args.test == 0:
         args.test = f"day{args.day:02d}_part{args.part}"
     return args
 
 
-def get_day_solve(day) -> DaySolver:
+def get_day_solve(day: int) -> DaySolver:
     module_name = f"aoc_2026.day{day:02d}"
     try:
         module = importlib.import_module(module_name)
@@ -83,27 +85,28 @@ def get_day_solve(day) -> DaySolver:
         sys.exit(1)
 
 
-def timed(func, *args):
+def timed(
+    func: DaySolver, part: Part, input_lines: Sequence[str]
+) -> tuple[str | int, float]:
     start = time.perf_counter()
-    res = func(*args)
-    elapsed = (time.perf_counter() - start) * 1000
-    return (res, elapsed)
+    result = func(part, input_lines)
+    elapsed_s = time.perf_counter() - start
+    return result, elapsed_s
 
 
-def format_time(time_sec):
-    if time_sec >= 1:
-        return f"{time_sec:,.3f}s"
-    else:
-        return f"{time_sec:,.3f}ms"
+def format_elapsed_time(elapsed_s: float) -> str:
+    if elapsed_s >= 1:
+        return f"{elapsed_s:,.3f}s"
+    return f"{elapsed_s * 1000:,.3f}ms"
 
 
-def parse_input(file_path):
+def parse_input(file_path: str) -> list[str]:
     raw = load_file(file_path)
     lines = raw.splitlines()
     return [line.strip() for line in lines]
 
 
-def load_file(file_path):
+def load_file(file_path: str) -> str:
     path = Path(file_path)
     if not path.exists():
         print(f"File {file_path} doesn't exist")
@@ -112,7 +115,7 @@ def load_file(file_path):
         return path.read_text()
 
 
-def run_test(part, test_name, solve):
+def run_test(part: Part, test_name: str, solve: DaySolver) -> None:
     test_path = f"tests/{test_name}.json"
     test = json.loads(load_file(test_path))
     try:
@@ -121,9 +124,9 @@ def run_test(part, test_name, solve):
     except KeyError as err:
         print(f"Incorrectly formated input for {test_path}: {err}")
         sys.exit(1)
-    input = parse_input(f"tests/inputs/{input_file}")
-    result, elapsed = timed(solve, part, input)
-    print(f"Time for the computation: {format_time(elapsed)}")
+    input_lines = parse_input(f"tests/inputs/{input_file}")
+    result, elapsed_s = timed(solve, part, input_lines)
+    print(f"Time for the computation: {format_elapsed_time(elapsed_s)}")
     if str(result) != expected_result:
         print(f"Test failed: \n\texpected: {expected_result} \n\tfound: {result}")
         sys.exit(1)

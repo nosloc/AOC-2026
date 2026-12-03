@@ -1,3 +1,4 @@
+import collections
 from collections.abc import Sequence
 from math import prod
 
@@ -17,9 +18,7 @@ def parse_ids(input_lines: Sequence[str]) -> list[int]:
 def sort_by_frequency(
     *, descending: bool, numbers: Sequence[int]
 ) -> list[tuple[int, int]]:
-    counts: dict[int, int] = {}
-    for n in numbers:
-        counts[n] = counts.get(n, 0) + 1
+    counts = collections.Counter(numbers)
 
     pairs = [(count, number) for number, count in counts.items()]
 

@@ -118,15 +118,20 @@ def load_file(file_path: str) -> str:
 def run_test(part: Part, test_name: str, solve: DaySolver) -> None:
     test_path = f"tests/{test_name}.json"
     test = json.loads(load_file(test_path))
-    try:
-        input_file = test["input"]
-        expected_result = test["expected"]
-    except KeyError as err:
-        print(f"Incorrectly formated input for {test_path}: {err}")
-        sys.exit(1)
-    input_lines = parse_input(f"tests/inputs/{input_file}")
+    input_file = test.get("input_file", None)
+    raw_input = test.get("input_raw", None)
+    expected_result = test["expected"]
+    if input_file is None:
+        if raw_input is None:
+            print(f"Incorrectly formated input for {test_path} an input is needed")
+            sys.exit(1)
+        else:
+            input_lines = [raw_input]
+    else:
+        input_lines = parse_input(f"tests/inputs/{input_file}")
     result, elapsed_s = timed(solve, part, input_lines)
     print(f"Time for the computation: {format_elapsed_time(elapsed_s)}")
-    if str(result) != expected_result:
+    if result != expected_result:
         print(f"Test failed: \n\texpected: {expected_result} \n\tfound: {result}")
         sys.exit(1)
+    print("Test passed!")

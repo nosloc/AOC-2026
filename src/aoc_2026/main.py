@@ -6,7 +6,7 @@ import time
 from collections.abc import Sequence
 from pathlib import Path
 
-from aoc_2026.interface import DaySolver, Part
+from aoc_2026.interface import DaySolver, InvalidInputError, Part
 
 FIRST_DAY = 1
 LAST_DAY = 12
@@ -15,7 +15,7 @@ LAST_DAY = 12
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="AOC-2026",
-        description="%(prog)s This program is the entry for running advent of code solutions",
+        description="%(prog)s runs Advent of Code 2026 solutions",
         usage="uv run aoc-2026 <day> [-p <part>] [-t <test_name>]",
     )
 
@@ -42,21 +42,25 @@ def main() -> None:
     args = parse_args(parser, sys.argv[1:])
     day = args.day
     solve = get_day_solve(day)
-    if args.test is None:
-        input_file_path = f"inputs/day{day:02d}.txt"
-        input_lines = parse_input(input_file_path)
-        result, elapsed_s = timed(solve, args.part, input_lines)
-        print(f"Day {day:02d} part {args.part} answer is: {result}")
-        print(f"Time needed to compute the answer {format_elapsed_time(elapsed_s)}")
-    else:
-        run_test(args.part, args.test, solve)
+    try:
+        if args.test is None:
+            input_file_path = f"inputs/day{day:02d}.txt"
+            input_lines = parse_input(input_file_path)
+            result, elapsed_s = timed(solve, args.part, input_lines)
+            print(f"Day {day:02d} part {args.part} answer is: {result}")
+            print(f"Time needed to compute the answer {format_elapsed_time(elapsed_s)}")
+        else:
+            run_test(args.part, args.test, solve)
+    except InvalidInputError as e:
+        print(f"Invalid input: {e}")
+        sys.exit(1)
 
 
 def check_day_number(value: str) -> int:
     try:
         day = int(value)
     except ValueError:
-        raise argparse.ArgumentTypeError("Day must be an integer")
+        raise argparse.ArgumentTypeError("Day must be an integer") from None
 
     if day < FIRST_DAY or day > LAST_DAY:
         raise argparse.ArgumentTypeError(

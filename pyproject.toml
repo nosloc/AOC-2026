@@ -17,3 +17,6 @@ build-backend = "uv_build"
 dev = [
     "ruff>=0.17.6",
 ]
+
+[tool.ruff.lint]
+extend-select = ["E", "A", "B", "UP", "SIM"]

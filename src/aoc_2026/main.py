@@ -1,10 +1,10 @@
 import argparse
 import importlib
-import json
 import sys
 import time
 from collections.abc import Sequence
 from pathlib import Path
+import tomllib
 
 from aoc_2026.interface import DaySolver, InvalidInputError, Part
 
@@ -33,7 +33,7 @@ def main() -> None:
     parser.add_argument(
         "-t",
         "--test",
-        help='specify the test to run ("d<day_number>p<problem>" by default)',
+        help='specify the test to run ("p<part>" by default)',
         dest="test",
         nargs="?",
         const=0,
@@ -50,7 +50,7 @@ def main() -> None:
             print(f"Day {day:02d} part {args.part} answer is: {result}")
             print(f"Time needed to compute the answer {format_elapsed_time(elapsed_s)}")
         else:
-            run_test(args.part, args.test, solve)
+            run_test(day, args.part, args.test, solve)
     except InvalidInputError as e:
         print(f"Invalid input: {e}")
         sys.exit(1)
@@ -72,7 +72,7 @@ def check_day_number(value: str) -> int:
 def parse_args(parser: argparse.ArgumentParser, argv: list[str]) -> argparse.Namespace:
     args = parser.parse_args(argv)
     if args.test == 0:
-        args.test = f"day{args.day:02d}_part{args.part}"
+        args.test = f"part{args.part}"
     return args
 
 
@@ -105,8 +105,11 @@ def format_elapsed_time(elapsed_s: float) -> str:
 
 
 def parse_input(file_path: str) -> list[str]:
-    raw = load_file(file_path)
-    lines = raw.splitlines()
+    return split_lines(load_file(file_path))
+
+
+def split_lines(raw: str | list[str]) -> list[str]:
+    lines = raw if isinstance(raw, list) else raw.splitlines()
     return [line.strip() for line in lines]
 
 
@@ -119,20 +122,18 @@ def load_file(file_path: str) -> str:
         return path.read_text()
 
 
-def run_test(part: Part, test_name: str, solve: DaySolver) -> None:
-    test_path = f"tests/{test_name}.json"
-    test = json.loads(load_file(test_path))
-    input_file = test.get("input_file", None)
-    raw_input = test.get("input_raw", None)
+def run_test(day: int, part: Part, test_name: str, solve: DaySolver) -> None:
+    test_path = f"tests/day{day:02d}/{test_name}.toml"
+    with open(test_path, "rb") as f:
+        test = tomllib.load(f)
     expected_result = test["expected"]
-    if input_file is None:
-        if raw_input is None:
-            print(f"Incorrectly formated input for {test_path} an input is needed")
-            sys.exit(1)
-        else:
-            input_lines = [raw_input]
+    if "input_file" in test:
+        input_lines = parse_input(f"tests/inputs/{test['input_file']}")
+    elif "input_raw" in test:
+        input_lines = split_lines(test["input_raw"])
     else:
-        input_lines = parse_input(f"tests/inputs/{input_file}")
+        print(f"{test_path} needs an 'input' or 'input_file'")
+        sys.exit(1)
     result, elapsed_s = timed(solve, part, input_lines)
     print(f"Time for the computation: {format_elapsed_time(elapsed_s)}")
     if result != expected_result:

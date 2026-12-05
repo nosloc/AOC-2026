@@ -36,3 +36,7 @@ There is no pytest. A "test" is one JSON case run through the CLI, and it exits 
 ## Code review
 
 Use the `/aoc-reviewer <day>` skill ([.claude/skills/aoc-reviewer/SKILL.md](.claude/skills/aoc-reviewer/SKILL.md)) when asked to review a day's code. It runs in a forked context and returns a casual, numbered review. Show it to the user as is, without summarizing it. If the user replies with item numbers, apply those fixes in the main session.
+
+## Answering questions
+
+When the user asks a general question (e.g. about Python syntax or the stdlib), answer just that question with generic examples. Don't read the current day's code, tailor the answer to it, or point out bugs or hints about the puzzle unless explicitly asked.

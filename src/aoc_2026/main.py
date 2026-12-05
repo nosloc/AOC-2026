@@ -2,9 +2,9 @@ import argparse
 import importlib
 import sys
 import time
+import tomllib
 from collections.abc import Sequence
 from pathlib import Path
-import tomllib
 
 from aoc_2026.interface import DaySolver, InvalidInputError, Part
 

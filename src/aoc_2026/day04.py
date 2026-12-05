@@ -6,45 +6,35 @@ WILD_CARD = "?"
 
 
 def solve(part: Part, input_lines: Sequence[str]) -> int:
-    count = 0
-
     if part == 1:
-        for barcode in input_lines:
-            res = solve_barcode(barcode)
-            count += res
-        return count
+        return sum(solve_barcode(b) for b in input_lines)
     else:
         return solve_barcode(barcode="".join(input_lines))
 
 
 def solve_barcode(barcode: str) -> int:
-    valid_pattern = {}
+    valid_patterns: dict[int, str] = {}
 
     for index, color in enumerate(barcode):
         length = index + 1
-        # print(f"Consedering {index}, {color}, valid_pattern = {valid_pattern}")
-        valid_pattern = {
-            s: p
-            for s, pattern in valid_pattern.items()
-            if (p := matching_pattern(pattern, color, index)) is not None
+        valid_patterns = {
+            size: p
+            for size, pattern in valid_patterns.items()
+            if (p := refine_pattern(pattern, color, index)) is not None
         }
-        valid_pattern[length] = barcode[:length]
-    return min(valid_pattern.keys())
+        valid_patterns[length] = barcode[:length]
+    return min(valid_patterns)
 
 
-def matching_pattern(patter_to_check: str, current: str, index: int) -> str | None:
-    if current == WILD_CARD:
-        return patter_to_check
-    size = len(patter_to_check)
-    expected = patter_to_check[index % size]
+def refine_pattern(pattern: str, color: str, index: int) -> str | None:
+    if color == WILD_CARD:
+        return pattern
+    size = len(pattern)
+    i = index % size
+    expected = pattern[i]
     if expected == WILD_CARD:
-        return (
-            patter_to_check[: index % size]
-            + current
-            + patter_to_check[index % size + 1 :]
-        )
-    elif expected == current:
-        return patter_to_check
+        return pattern[:i] + color + pattern[i + 1 :]
+    elif expected == color:
+        return pattern
     else:
-        # Remove it from the valid patterns
         return None

@@ -1,5 +1,4 @@
 from collections.abc import Sequence
-from dataclasses import dataclass
 
 from aoc_2026.interface import Part
 
@@ -8,10 +7,14 @@ WILD_CARD = "?"
 
 def solve(part: Part, input_lines: Sequence[str]) -> int:
     count = 0
-    for barcode in input_lines:
-        res = solve_barcode(barcode)
-        count += res
-    return count
+
+    if part == 1:
+        for barcode in input_lines:
+            res = solve_barcode(barcode)
+            count += res
+        return count
+    else:
+        return solve_barcode(barcode="".join(input_lines))
 
 
 def solve_barcode(barcode: str) -> int:
